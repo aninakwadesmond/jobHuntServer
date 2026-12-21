@@ -1,0 +1,33 @@
+const { Router } = require('express');
+const {
+  registerUser,
+  loginUser,
+  logoutUser,
+  getAllUsers,
+  getUser,
+  updateUser,
+  resetPassword,
+} = require('../controllers/user.controller');
+const { validateAuthorizeUsers, isAdmin } = require('../auth/user.auth');
+
+const userRouter = Router();
+
+userRouter
+  .route('/')
+  .post(registerUser)
+  .get([validateAuthorizeUsers, isAdmin], getAllUsers);
+
+userRouter.route('/login').post(loginUser);
+
+userRouter
+  .route('/resetPassword')
+  .patch([validateAuthorizeUsers], resetPassword);
+
+userRouter
+  .route('/:id')
+  .get([validateAuthorizeUsers], getUser)
+  .patch([validateAuthorizeUsers], updateUser);
+
+userRouter.route('/logout').post([validateAuthorizeUsers], logoutUser);
+
+module.exports = { userRouter };

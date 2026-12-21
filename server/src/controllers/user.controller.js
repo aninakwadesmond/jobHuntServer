@@ -1,0 +1,47 @@
+const {
+  registerUserService,
+  loginUserService,
+  logoutUserService,
+  getAllUserService,
+  getUserService,
+  updateUserService,
+  resetPasswordService,
+} = require('../services/user.service');
+
+async function registerUser(req, res) {
+  registerUserService(req, res);
+}
+
+async function loginUser(req, res) {
+  loginUserService(req, res);
+}
+
+async function logoutUser(req, res) {
+  logoutUserService(req, res);
+}
+
+async function getAllUsers(req, res) {
+  getAllUserService(req, res);
+}
+
+async function getUser(req, res) {
+  getUserService(req, res);
+}
+
+async function updateUser(req, res) {
+  updateUserService(req, res);
+}
+
+async function resetPassword(req, res) {
+  resetPasswordService(req, res);
+}
+
+module.exports = {
+  registerUser,
+  loginUser,
+  logoutUser,
+  getAllUsers,
+  getUser,
+  updateUser,
+  resetPassword,
+};
