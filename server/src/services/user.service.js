@@ -1,4 +1,5 @@
 const { User } = require('../models/user.model');
+const { ErrorResponse, ApiError } = require('../utils/error.object');
 const {
   validateUser,
   validateUserLogin,
@@ -263,6 +264,30 @@ async function resetPasswordService(req, res) {
   // upadate and save password
 }
 
+async function deleteUserService(req, res) {
+  console.log('delete service hit');
+  if (!mongoose.isObjectIdOrHexString(req.params.id)) {
+    throw new ApiError('Invalid resource ID', 400);
+  }
+  // if user exist
+
+  const { id } = req.params;
+  console.log('id', id);
+  const deletedUser = await User.findByIdAndDelete(id);
+
+  console.log('deletedUser', deleteUserService);
+  if (!deletedUser) {
+    throw new ApiError('User not found !', 400);
+  }
+
+  return res.status(200).json({
+    success: true,
+    data: deleteUserService,
+    message: 'successfully deleted',
+  });
+  // delete user
+}
+
 module.exports = {
   registerUserService,
   loginUserService,
@@ -271,4 +296,5 @@ module.exports = {
   getUserService,
   updateUserService,
   resetPasswordService,
+  deleteUserService,
 };

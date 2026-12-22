@@ -7,6 +7,7 @@ const {
   getUser,
   updateUser,
   resetPassword,
+  deleteUser,
 } = require('../controllers/user.controller');
 const { validateAuthorizeUsers, isAdmin } = require('../auth/user.auth');
 
@@ -26,7 +27,8 @@ userRouter
 userRouter
   .route('/:id')
   .get([validateAuthorizeUsers], getUser)
-  .patch([validateAuthorizeUsers], updateUser);
+  .patch([validateAuthorizeUsers], updateUser)
+  .delete([validateAuthorizeUsers, isAdmin], deleteUser);
 
 userRouter.route('/logout').post([validateAuthorizeUsers], logoutUser);
 

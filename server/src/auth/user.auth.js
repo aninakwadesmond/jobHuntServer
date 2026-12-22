@@ -1,4 +1,5 @@
 const jwt = require('jsonwebtoken');
+const { ApiError } = require('../utils/error.object');
 
 async function validateAuthorizeUsers(req, res, next) {
   // if user has token
@@ -19,6 +20,7 @@ async function validateAuthorizeUsers(req, res, next) {
         message: 'Unauthorized access !. Please login !',
       });
 
+    console.log('decode', decode);
     req.user = decode;
 
     next();
@@ -31,6 +33,8 @@ async function isAdmin(req, res, next) {
   try {
     const { role } = req.user;
 
+    // console.log('req.user', req.user);
+
     if (role !== 'admin')
       return res
         .status(403)
@@ -42,4 +46,15 @@ async function isAdmin(req, res, next) {
   }
 }
 
-module.exports = { validateAuthorizeUsers, isAdmin };
+async function isEmployer(req, res, next) {
+  const { role } = req.user;
+
+  console.log(req.user);
+  if (role === 'employer') {
+    return next();
+  }
+
+  throw new ApiError('Unauthorized !. Access denied ! ', 403);
+}
+
+module.exports = { validateAuthorizeUsers, isAdmin, isEmployer };

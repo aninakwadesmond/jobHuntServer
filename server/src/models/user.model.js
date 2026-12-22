@@ -52,6 +52,8 @@ const userSchema = new mongoose.Schema(
       enum: ['applicant', 'employer', 'admin'],
       default: 'applicant',
     },
+
+    isActive: { type: Boolean, default: true },
     avatar: { type: avatar, required: true },
   },
   { timestamps: true },

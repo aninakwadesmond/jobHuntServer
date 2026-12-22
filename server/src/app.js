@@ -4,6 +4,11 @@ const cookieParser = require('cookie-parser');
 const cors = require('cors');
 const { connectMongoose } = require('./config/db');
 const { userRouter } = require('./routes/user.routes');
+const { errorHandler } = require('./error/global.error');
+const { ApiError } = require('./utils/error.object');
+const { companyRoutes } = require('./routes/company.routes');
+const { jobsRoutes } = require('./routes/jobs.routes');
+const { applicationRoutes } = require('./routes/application.routes');
 
 const app = express();
 
@@ -32,6 +37,12 @@ app.use(
 
 // routes middleware
 app.use('/api/v1/users', userRouter);
+app.use('/api/v1/companies', companyRoutes);
+app.use('/api/v1/jobs', jobsRoutes);
+app.use('/api/v1/applications', applicationRoutes);
+
+// error handler
+app.use(errorHandler);
 
 const startServer = async () => {
   try {

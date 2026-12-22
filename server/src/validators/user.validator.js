@@ -38,8 +38,6 @@ function validateUser(body) {
       url: Joi.string().required().trim(),
       public_id: Joi.string().trim().required(),
     }).required(),
-
-    role: Joi.string().valid('applicant', 'employer', 'admin').required(),
   });
 
   return schema.validate(body, {
