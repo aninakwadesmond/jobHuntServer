@@ -1,0 +1,184 @@
+const { default: mongoose } = require('mongoose');
+const { Job } = require('../models/job.model');
+const { validateJob } = require('../validators/job.validator');
+const { ApiError } = require('../utils/error.object');
+
+async function createJobService(req, res) {
+  // validate req body
+  const { error } = validateJob(req.body);
+  console.log('error found', error);
+  if (error) {
+    const errorMessage = error.details.map((detail) => ({
+      field: detail.path[0],
+      message: detail.message,
+    }));
+
+    return res.status(400).json({ success: false, message: errorMessage });
+  }
+
+  const createdJob = await Job.create({ ...req.body });
+  return res.status(200).json({ success: true, data: createdJob });
+
+  // create new job request/draft
+}
+
+async function getJobServices(req, res) {
+  // filter by search query
+  let {
+    title = '',
+    location = '',
+    employmentType = '',
+    experienceLevel = '',
+    minSalary = 0,
+    maxSalary = 0,
+    page = 1,
+    limit = 4,
+    sort = '',
+    fields = '',
+  } = req.query;
+
+  const queryContainer = { title, employmentType, experienceLevel };
+
+  const validQuery = {};
+
+  Object.keys(queryContainer).forEach((field) => {
+    if (field) {
+      validQuery[field] = queryContainer[field];
+    }
+  });
+
+  const data = Object.entries(validQuery).map((field) => ({
+    [field[0]]: { $regex: field[1], $options: 'i' },
+  }));
+
+  let filter = [
+    ...data,
+    maxSalary !== undefined && {
+      'salary.max': { $lte: Number(maxSalary) },
+    },
+    minSalary !== undefined && {
+      'salary.min': { $gte: Number(minSalary) },
+    },
+  ];
+
+  if (location) {
+    location = { country: location, city: location, address: location };
+    location = Object.entries(location).map((field, index) => ({
+      [`location.${[field[0]]}`]: { $regex: field[1], $options: 'i' },
+    }));
+
+    filter = [...filter, ...location];
+  }
+
+  if (sort) {
+    // .sort("name price createdAt")
+    sort = sort.split(',').join(' ');
+  }
+
+  if (fields) {
+    // select(name price title)
+    fields = fields.split(',').join(' ');
+  }
+
+  console.log('filter', filter);
+
+  let skip = (page - 1) * limit;
+
+  const result = await Job.countDocuments();
+
+  if (skip >= result) {
+    skip = 0;
+  }
+
+  console.log('req.query', req.query);
+
+  const jobs = await Job.find({ $and: filter })
+    .sort(sort || '-createdAt')
+    .skip(skip)
+    .limit(limit)
+    .select(fields)
+    .lean();
+
+  return res.status(200).json({
+    success: true,
+
+    result,
+    pagination: { page, limit, pages: Math.ceil(result / limit) },
+
+    data: jobs,
+  });
+}
+
+async function jobServices(req, res) {
+  const { id } = req.user;
+
+  if (!mongoose.isObjectIdOrHexString(id))
+    throw new ApiError('invalid resource ID', 400);
+
+  const jobs = await Job.find({ owner: id });
+
+  const results = jobs.length;
+  const page = req.params?.page * 1 || 1;
+  const limit = req.params?.limit * 1 || 10;
+
+  let skip = (page - 1) * limit;
+
+  if (skip >= results) {
+    skip = 0;
+  }
+
+  if (jobs.length === 0)
+    return res
+      .status(300)
+      .json({ success: false, data: jobs, message: 'No jobs created !' });
+
+  return res.status(200).json({
+    success: true,
+    data: {
+      pagination: { page, limit, pages: Math.ceil(results / limit) },
+      jobs,
+    },
+  });
+}
+
+async function getSingleJobServices(req, res) {
+  // validate id
+
+  if (!mongoose.isObjectIdOrHexString(req.params?.id))
+    throw new ApiError('invalid resource ID', 400);
+
+  // find single job
+
+  const { id } = req.params;
+  const job = await Job.findById(id);
+
+  if (!job) throw new ApiError('No resource found !', 400);
+
+  return res.status(200).json({ success: true, data: job });
+}
+
+async function updateSingleServices(req, res) {
+  // validate id
+  if (!mongoose.isObjectIdOrHexString(req.params?.id))
+    throw new ApiError('invalid resource ID', 400);
+  // find and update
+
+  const { id } = req.params;
+
+  const updatedJob = await Job.findByIdAndUpdate(id, req.body, {
+    returnDocument: 'after',
+    runValidators: true,
+  });
+
+  if (!updatedJob) throw new ApiError('Not Found !', 404);
+
+  return res.status(200).json({ success: true, data: updatedJob });
+  // return responds
+}
+module.exports = {
+  createJobService,
+  getJobServices,
+  jobServices,
+  getSingleJobServices,
+  updateSingleServices,
+};
