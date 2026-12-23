@@ -45,7 +45,11 @@ const companySchema = new mongoose.Schema(
     companySize: { type: String, trim: true, lowercase: true, required: true },
     verificationStatus: {
       type: String,
+<<<<<<< HEAD
       enum: ['draft', 'pending', 'verified', 'rejected'],
+=======
+      enum: ['pending', 'verified', 'rejected'],
+>>>>>>> origin/main
       default: 'pending',
     },
     isActive: { type: Boolean, default: false },

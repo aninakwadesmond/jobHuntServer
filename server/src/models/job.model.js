@@ -7,11 +7,14 @@ const jobSchema = new mongoose.Schema(
       ref: 'Company',
       required: true,
     },
+<<<<<<< HEAD
     owner: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
       required: true,
     },
+=======
+>>>>>>> origin/main
     title: {
       type: String,
       trim: true,

@@ -1,4 +1,5 @@
 const { Router } = require('express');
+<<<<<<< HEAD
 const {
   registerNewCompany,
   getOwnCompany,
@@ -16,5 +17,13 @@ companyRoutes
   .route('/me')
   .get([validateAuthorizeUsers, isEmployer], getOwnCompany)
   .patch([validateAuthorizeUsers, isEmployer], updateOwnCompany);
+=======
+const { registerNewCompany } = require('../controllers/comapany.controller');
+const { validateAuthorizeUsers } = require('../auth/user.auth');
+
+const companyRoutes = Router();
+
+companyRoutes.route('/').post([validateAuthorizeUsers], registerNewCompany);
+>>>>>>> origin/main
 
 module.exports = { companyRoutes };

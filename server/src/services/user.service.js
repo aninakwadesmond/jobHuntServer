@@ -272,9 +272,16 @@ async function deleteUserService(req, res) {
   // if user exist
 
   const { id } = req.params;
+<<<<<<< HEAD
 
   const deletedUser = await User.findByIdAndDelete(id);
 
+=======
+  console.log('id', id);
+  const deletedUser = await User.findByIdAndDelete(id);
+
+  console.log('deletedUser', deleteUserService);
+>>>>>>> origin/main
   if (!deletedUser) {
     throw new ApiError('User not found !', 400);
   }

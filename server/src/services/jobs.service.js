@@ -1,7 +1,12 @@
+<<<<<<< HEAD
 const { default: mongoose } = require('mongoose');
 const { Job } = require('../models/job.model');
 const { validateJob } = require('../validators/job.validator');
 const { ApiError } = require('../utils/error.object');
+=======
+const { Job } = require('../models/job.model');
+const { validateJob } = require('../validators/job.validator');
+>>>>>>> origin/main
 
 async function createJobService(req, res) {
   // validate req body
@@ -22,6 +27,7 @@ async function createJobService(req, res) {
   // create new job request/draft
 }
 
+<<<<<<< HEAD
 async function getJobServices(req, res) {
   // filter by search query
   let {
@@ -182,3 +188,6 @@ module.exports = {
   getSingleJobServices,
   updateSingleServices,
 };
+=======
+module.exports = { createJobService };
+>>>>>>> origin/main

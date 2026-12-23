@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 const {
   createJobService,
   getJobServices,
@@ -5,11 +6,15 @@ const {
   getSingleJobServices,
   updateSingleServices,
 } = require('../services/jobs.service');
+=======
+const { createJobService } = require('../services/jobs.service');
+>>>>>>> origin/main
 
 async function createJob(req, res) {
   await createJobService(req, res);
 }
 
+<<<<<<< HEAD
 async function getJob(req, res) {
   await getJobServices(req, res);
 }
@@ -33,3 +38,6 @@ module.exports = {
   getSingleJob,
   updateSingle,
 };
+=======
+module.exports = { createJob };
+>>>>>>> origin/main

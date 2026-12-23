@@ -1,8 +1,14 @@
+<<<<<<< HEAD
 const { default: mongoose } = require('mongoose');
 const { Company } = require('../models/company.model');
 const { ApiError } = require('../utils/error.object');
 const { validateCompany } = require('../validators/company.validator');
 // const mongoose = reuq
+=======
+const { Company } = require('../models/company.model');
+const { ApiError } = require('../utils/error.object');
+const { validateCompany } = require('../validators/company.validator');
+>>>>>>> origin/main
 
 async function registerNewCompanyService(req, res) {
   console.log('before validation', req.body || {});
@@ -24,6 +30,7 @@ async function registerNewCompanyService(req, res) {
   // return res.status(200).send('ready to be saved to db');
 }
 
+<<<<<<< HEAD
 async function getOwnCompanyService(req, res) {
   const { id } = req.user;
   const reqQuery = req.query;
@@ -92,3 +99,6 @@ module.exports = {
   getOwnCompanyService,
   updateOwnCompanyService,
 };
+=======
+module.exports = { registerNewCompanyService };
+>>>>>>> origin/main

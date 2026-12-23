@@ -49,7 +49,11 @@ async function isAdmin(req, res, next) {
 async function isEmployer(req, res, next) {
   const { role } = req.user;
 
+<<<<<<< HEAD
   console.log('isEmployer check', req.user);
+=======
+  console.log(req.user);
+>>>>>>> origin/main
   if (role === 'employer') {
     return next();
   }
