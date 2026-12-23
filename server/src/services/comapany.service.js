@@ -1,14 +1,8 @@
-<<<<<<< HEAD
 const { default: mongoose } = require('mongoose');
 const { Company } = require('../models/company.model');
 const { ApiError } = require('../utils/error.object');
 const { validateCompany } = require('../validators/company.validator');
 // const mongoose = reuq
-=======
-const { Company } = require('../models/company.model');
-const { ApiError } = require('../utils/error.object');
-const { validateCompany } = require('../validators/company.validator');
->>>>>>> origin/main
 
 async function registerNewCompanyService(req, res) {
   console.log('before validation', req.body || {});
@@ -29,7 +23,6 @@ async function registerNewCompanyService(req, res) {
 
   // return res.status(200).send('ready to be saved to db');
 }
-
 
 async function getOwnCompanyService(req, res) {
   const { id } = req.user;
@@ -74,8 +67,7 @@ async function getOwnCompanyService(req, res) {
 async function updateOwnCompanyService(req, res) {
   const { id } = req.user;
 
-
-  console.log('id', id)
+  console.log('id', id);
   // validate id
   if (!mongoose.isObjectIdOrHexString(id))
     throw new ApiError('invalid resource ID', 400);
@@ -103,4 +95,3 @@ module.exports = {
 };
 
 module.exports = { registerNewCompanyService };
-
