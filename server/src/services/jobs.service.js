@@ -2,6 +2,8 @@ const { default: mongoose } = require('mongoose');
 const { Job } = require('../models/job.model');
 const { validateJob } = require('../validators/job.validator');
 const { ApiError } = require('../utils/error.object');
+const { Application } = require('../models/application.model');
+const { Applicant } = require('../models/applicant.model');
 
 async function createJobService(req, res) {
   // validate req body
@@ -175,12 +177,67 @@ async function updateSingleServices(req, res) {
   return res.status(200).json({ success: true, data: updatedJob });
   // return responds
 }
+
+async function jobApprovalService(req, res) {
+  // return res.send('aproval check');
+
+  // validate the id
+  if (!mongoose.isObjectIdOrHexString(req.params?.id))
+    throw new ApiError('invalid resource ID', 400);
+  // find the job
+
+  const { id } = req.params;
+
+  let job = await Job.findById(id);
+
+  if (!job) throw new ApiError('No resource Found !', 400);
+
+  if (job.status !== 'draft') throw new ApiError('job  is under review!', 400);
+
+  // set the status  to pending intead of  draft
+  job = await Job.findByIdAndUpdate(
+    id,
+    { $set: { status: 'pending' } },
+    { returnDocument: 'after', runValidator: true },
+  );
+
+  return res.status(200).json({ success: true, data: job });
+}
+
+async function jobApplicantService(req, res) {
+  if (!mongoose.isObjectIdOrHexString(req.params?.id))
+    throw new ApiError('invalid resource ID', 400);
+
+  // find the job applicant from the application
+
+  const { id } = req.params;
+  console.log('beforeId', id);
+  const jobs = await Application.find({ job: id }).select('applicant -_id');
+
+  const applicationIds = jobs.map((application) => {
+    return application['applicant'];
+  });
+
+  console.log('applicationIDs', applicationIds);
+
+  // console.log('after', id);
+
+  // find the applicant  profile
+
+  const applicants = await Applicant.find({ user: { $in: applicationIds } });
+
+  return res
+    .status(200)
+    .json({ success: true, data: { jobs, applicationIds, applicants } });
+}
 module.exports = {
   createJobService,
   getJobServices,
   jobServices,
   getSingleJobServices,
   updateSingleServices,
+  jobApprovalService,
+  jobApplicantService,
 };
 
-module.exports = { createJobService };
+// module.exports = { createJobService };

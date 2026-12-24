@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const jwt = require('jsonwebtoken');
 
 const companySchema = new mongoose.Schema(
   {
@@ -45,17 +46,28 @@ const companySchema = new mongoose.Schema(
     companySize: { type: String, trim: true, lowercase: true, required: true },
     verificationStatus: {
       type: String,
-<<<<<<< HEAD
-      enum: ['draft', 'pending', 'verified', 'rejected'],
-=======
+      // <<<<<<< HEAD
+      //       enum: ['draft', 'pending', 'verified', 'rejected'],
+      // =======
       enum: ['pending', 'verified', 'rejected'],
->>>>>>> origin/main
+      // >>>>>>> origin/main
       default: 'pending',
     },
     isActive: { type: Boolean, default: false },
   },
   { timestamps: true },
 );
+
+// companySchema.pre("save", function)
+
+// generate a token
+companySchema.methods.genAuthToken = function () {
+  const token = jwt.sign({ id: this._id }, process.env.JWT_SECRET_KEY, {
+    expiresIn: '1d',
+  });
+
+  return token;
+};
 
 const Company = mongoose.model('Company', companySchema);
 

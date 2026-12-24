@@ -1,11 +1,23 @@
 const { Router } = require('express');
-<<<<<<< HEAD
+// <<<<<<< HEAD
 const {
   registerNewCompany,
   getOwnCompany,
   updateOwnCompany,
-} = require('../controllers/comapany.controller');
-const { validateAuthorizeUsers, isEmployer } = require('../auth/user.auth');
+  singleJob,
+  jobApplicant,
+  applications,
+  singleApplication,
+  applicationStatusUpdate,
+  companyAnalytics,
+} = require('../controllers/company.controller');
+const {
+  validateAuthorizeUsers,
+  isEmployer,
+  isAdmin,
+  isEmployeeOrApplicant,
+} = require('../auth/user.auth');
+const { validateCompanyToken } = require('../auth/company.auth');
 
 const companyRoutes = Router();
 
@@ -17,13 +29,24 @@ companyRoutes
   .route('/me')
   .get([validateAuthorizeUsers, isEmployer], getOwnCompany)
   .patch([validateAuthorizeUsers, isEmployer], updateOwnCompany);
-=======
-const { registerNewCompany } = require('../controllers/comapany.controller');
-const { validateAuthorizeUsers } = require('../auth/user.auth');
 
-const companyRoutes = Router();
+companyRoutes.route('/applications').get([validateCompanyToken], applications);
 
-companyRoutes.route('/').post([validateAuthorizeUsers], registerNewCompany);
->>>>>>> origin/main
+companyRoutes
+  .route('/applications/:id')
+  .get([validateCompanyToken], singleApplication);
+
+companyRoutes.route('/analytics').get([validateCompanyToken], companyAnalytics);
+
+companyRoutes.route('/:id').get([validateAuthorizeUsers, isAdmin], singleJob);
+
+companyRoutes
+  .route('/:id/applicants')
+  .get([validateAuthorizeUsers], jobApplicant);
+companyRoutes
+  .route('/:id/status/:statusType')
+  .post([validateCompanyToken], applicationStatusUpdate);
+
+// isEmployeeOrApplicant
 
 module.exports = { companyRoutes };

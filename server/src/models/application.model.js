@@ -34,7 +34,7 @@ const applicationSchema = new mongoose.Schema(
       type: String,
       enum: [
         'submitted',
-        'reveiwing',
+        'reviewing',
         'shortlisted',
         'interview',
         'offered',

@@ -1,20 +1,19 @@
 const { Router } = require('express');
-<<<<<<< HEAD
+// <<<<<<< HEAD
 const {
   createJob,
   getJob,
   jobs,
   getSingleJob,
   updateSingle,
+  jobApproval,
 } = require('../controllers/jobs.controller');
-=======
-const { createJob } = require('../controllers/jobs.controller');
->>>>>>> origin/main
+
 const { validateAuthorizeUsers, isEmployer } = require('../auth/user.auth');
 
 const jobsRoutes = Router();
 
-<<<<<<< HEAD
+// <<<<<<< HEAD
 jobsRoutes
   .route('/')
   .post([validateAuthorizeUsers, isEmployer], createJob)
@@ -26,8 +25,8 @@ jobsRoutes
   .route('/:id')
   .get(getSingleJob)
   .patch([validateAuthorizeUsers, isEmployer], updateSingle);
-=======
-jobsRoutes.route('/').post([validateAuthorizeUsers, isEmployer], createJob);
->>>>>>> origin/main
 
+jobsRoutes
+  .route('/:id/submit')
+  .post([validateAuthorizeUsers, isEmployer], jobApproval);
 module.exports = { jobsRoutes };

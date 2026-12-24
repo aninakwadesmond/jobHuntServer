@@ -58,4 +58,29 @@ async function isEmployer(req, res, next) {
   throw new ApiError('Unauthorized !. Access denied ! ', 403);
 }
 
-module.exports = { validateAuthorizeUsers, isAdmin, isEmployer };
+async function isApplicant(req, res, next) {
+  const { role } = req.user;
+  if (role === 'applicant') {
+    return next();
+  }
+
+  throw new ApiError('Unauthorized ! . Access denied', 400);
+}
+
+async function isEmployeeOrApplicant(req, res, next) {
+  const { role } = req.user;
+
+  if (role !== 'applicant') {
+    return next();
+  }
+
+  throw new ApiError('Unathorized !. Please login', 400);
+}
+
+module.exports = {
+  validateAuthorizeUsers,
+  isAdmin,
+  isEmployer,
+  isApplicant,
+  isEmployeeOrApplicant,
+};

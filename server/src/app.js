@@ -9,6 +9,7 @@ const { ApiError } = require('./utils/error.object');
 const { companyRoutes } = require('./routes/company.routes');
 const { jobsRoutes } = require('./routes/jobs.routes');
 const { applicationRoutes } = require('./routes/application.routes');
+const { applicant } = require('./routes/applicant.routes');
 
 const app = express();
 
@@ -40,6 +41,7 @@ app.use('/api/v1/users', userRouter);
 app.use('/api/v1/companies', companyRoutes);
 app.use('/api/v1/jobs', jobsRoutes);
 app.use('/api/v1/applications', applicationRoutes);
+app.use('/api/v1/applicants', applicant);
 
 // error handler
 app.use(errorHandler);
