@@ -1,3 +1,5 @@
+const { Application } = require('../models/application.model');
+const { Company } = require('../models/company.model');
 const { User } = require('../models/user.model');
 const { ErrorResponse, ApiError } = require('../utils/error.object');
 const {
@@ -292,6 +294,85 @@ async function deleteUserService(req, res) {
   // delete user
 }
 
+async function userAnalyticService(req, res) {
+  // get analysis of the user model
+
+  // await User.aggregate([]);
+
+  const startDate = new Date('2026-12-23').setHours(0, 0, 0, 0);
+  const endDate = new Date(2026, 11, 23).setHours(23, 59, 59, 999);
+
+  const [
+    totalUsers,
+    applicants,
+    companies,
+    activeUsers,
+    newRegistration,
+    suspendedUsers,
+  ] = await Promise.all([
+    User.countDocuments(),
+    Application.countDocuments(),
+    Company.countDocuments(),
+    User.countDocuments({ isActive: true }),
+    Application.countDocuments({
+      createdAt: { $gte: startDate, $lte: endDate },
+    }),
+
+    User.countDocuments({ isActive: false }),
+  ]);
+
+  const trendStartDate = new Date(2026, 11, 22).setHours(0, 0, 0, 0);
+
+  const trendEndDate = new Date(2026, 11, 24).setHours(23, 59, 59, 999);
+
+  const registrationTrend = await Application.aggregate([
+    {
+      $match: {
+        createdAt: {
+          $gte: new Date(trendStartDate),
+          $lte: new Date(trendEndDate),
+        },
+      },
+    },
+
+    {
+      $group: {
+        _id: { $dateToString: { format: '%Y-%m-%d', date: '$createdAt' } },
+        count: { $sum: 1 },
+      },
+    },
+    {
+      $project: {
+        date: '$_id',
+        count: 1,
+        _id: 0,
+      },
+    },
+  ]);
+
+  const applicationCheck = await Application.countDocuments({
+    createdAt: { $gte: trendStartDate, $lte: trendEndDate },
+  });
+
+  console.log('instance', trendEndDate instanceof Date);
+  console.log('instance', trendStartDate instanceof Date);
+
+  const data = {
+    totalUsers,
+    applicants,
+    companies,
+    activeUsers,
+    newRegistration,
+    suspendedUsers,
+    registrationTrend,
+
+    date: { startDate, endDate },
+    trendDate: { trendStartDate, trendEndDate },
+  };
+
+  return res.status(200).json({ success: true, data });
+}
+
 module.exports = {
   registerUserService,
   loginUserService,
@@ -301,4 +382,5 @@ module.exports = {
   updateUserService,
   resetPasswordService,
   deleteUserService,
+  userAnalyticService,
 };

@@ -6,6 +6,7 @@ const {
   getSingleJobServices,
   updateSingleServices,
   jobApprovalService,
+  getJobsAnalysisService,
 } = require('../services/jobs.service');
 // =======
 // const { createJobService } = require('../services/jobs.service');
@@ -33,6 +34,10 @@ async function jobApproval(req, res) {
   await jobApprovalService(req, res);
 }
 
+async function getJobsAnalysis(req, res) {
+  await getJobsAnalysisService(req, res);
+}
+
 module.exports = {
   createJob,
   getJob,
@@ -41,4 +46,5 @@ module.exports = {
   getSingleJob,
   updateSingle,
   jobApproval,
+  getJobsAnalysis,
 };

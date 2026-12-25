@@ -7,6 +7,7 @@ const {
   updateUserService,
   resetPasswordService,
   deleteUserService,
+  userAnalyticService,
 } = require('../services/user.service');
 
 async function registerUser(req, res) {
@@ -41,6 +42,10 @@ async function deleteUser(req, res) {
   await deleteUserService(req, res);
 }
 
+async function userAnalytics(req, res) {
+  await userAnalyticService(req, res);
+}
+
 module.exports = {
   registerUser,
   loginUser,
@@ -50,4 +55,5 @@ module.exports = {
   updateUser,
   resetPassword,
   deleteUser,
+  userAnalytics,
 };

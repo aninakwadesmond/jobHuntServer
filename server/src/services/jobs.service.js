@@ -230,6 +230,88 @@ async function jobApplicantService(req, res) {
     .status(200)
     .json({ success: true, data: { jobs, applicationIds, applicants } });
 }
+
+async function getJobsAnalysisService(req, res) {
+  const [
+    totalJobs,
+    published,
+    pending,
+    rejected,
+    draft,
+    closed,
+    expired,
+    totalCategory,
+    jobByLocation,
+    jobByEmploymentType,
+  ] = await Promise.all([
+    Job.countDocuments(),
+    Job.countDocuments({ status: 'published' }),
+    Job.countDocuments({ status: 'pending' }),
+    Job.countDocuments({ status: 'rejected' }),
+    Job.countDocuments({ status: 'draft' }),
+    Job.countDocuments({ status: 'closed' }),
+    Job.countDocuments({ status: 'expired' }),
+    Application.aggregate([
+      { $match: { status: 'submitted' } },
+      { $group: { _id: '$company', totalApplication: { $sum: 1 } } },
+      {
+        $lookup: {
+          from: 'jobs',
+          localField: '_id',
+          foreignField: 'employer',
+          as: 'employers',
+        },
+      },
+
+      {
+        $project: {
+          job: { $first: '$employers.title' },
+          totalApplication: 1,
+          _id: 0,
+        },
+      },
+    ]),
+
+    Job.aggregate([
+      {
+        $match: {
+          status: {
+            $in: ['draft', 'pending', 'published', 'rejected', 'expired'],
+          },
+        },
+      },
+      { $group: { _id: '$location.country', totaljobs: { $sum: 1 } } },
+      { $project: { location: '$_id', totaljobs: 1, _id: 0 } },
+    ]),
+
+    Job.aggregate([
+      {
+        $match: {
+          status: {
+            $in: ['draft', 'pending', 'published', 'rejected', 'closed'],
+          },
+        },
+      },
+      { $group: { _id: '$employmentType', totalJobs: { $sum: 1 } } },
+      { $project: { employmentType: '$_id', totalJobs: 1, _id: 0 } },
+    ]),
+  ]);
+
+  const data = {
+    totalJobs,
+    published,
+    pending,
+    rejected,
+    draft,
+    closed,
+    expired,
+    totalCategory,
+    jobByLocation,
+    jobByEmploymentType,
+  };
+
+  return res.status(200).json({ success: true, data });
+}
 module.exports = {
   createJobService,
   getJobServices,
@@ -238,6 +320,7 @@ module.exports = {
   updateSingleServices,
   jobApprovalService,
   jobApplicantService,
+  getJobsAnalysisService,
 };
 
 // module.exports = { createJobService };

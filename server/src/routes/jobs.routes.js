@@ -7,9 +7,14 @@ const {
   getSingleJob,
   updateSingle,
   jobApproval,
+  getJobsAnalysis,
 } = require('../controllers/jobs.controller');
 
-const { validateAuthorizeUsers, isEmployer } = require('../auth/user.auth');
+const {
+  validateAuthorizeUsers,
+  isEmployer,
+  isAdmin,
+} = require('../auth/user.auth');
 
 const jobsRoutes = Router();
 
@@ -29,4 +34,9 @@ jobsRoutes
 jobsRoutes
   .route('/:id/submit')
   .post([validateAuthorizeUsers, isEmployer], jobApproval);
+
+jobsRoutes
+  .route('/admin/analytics/jobs')
+  .get([validateAuthorizeUsers, isAdmin], getJobsAnalysis);
+
 module.exports = { jobsRoutes };
