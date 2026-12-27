@@ -1,4 +1,5 @@
 const jwt = require('jsonwebtoken');
+const { ApiError } = require('../utils/error.object');
 
 function validateCompanyToken(req, res, next) {
   console.log('token hit');

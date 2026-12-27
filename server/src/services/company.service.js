@@ -125,7 +125,7 @@ async function updateOwnCompanyService(req, res) {
 async function singleJobService(req, res) {
   // validate mongoose Id
 
-  console.log('single job service nedpoijn');
+  // console.log('single job service nedpoijn');
 
   if (!mongoose.isObjectIdOrHexString(req.params?.id))
     throw new ApiError('invalid resource ID', 400);
@@ -279,6 +279,70 @@ async function companyAnalyticService(req, res) {
     .json({ success: true, data: companyAppliactions, companyID: id });
 }
 
+async function companiesService(req, res) {
+  // get all companies
+
+  // paginate
+  const page = req.query?.page * 1 || 1;
+  const limit = req.query?.limit * 1 || 5;
+
+  const sort = req.params?.sort?.split(',')?.join(' ') || 'createdAt';
+
+  console.log('sort', sort);
+
+  const fields = req.params?.fields?.split(',')?.join(' ');
+
+  let skip = (page - 1) * limit;
+  const [totalCompany] = await Promise.all([Company.countDocuments()]);
+
+  if (skip >= totalCompany) {
+    skip = 1;
+  }
+
+  const companies = await Company.find({}, { _id: 0 })
+    .sort(sort)
+    .skip(skip)
+    .limit(limit)
+    .select(fields);
+
+  return res.status(200).json({
+    status: 200,
+    data: {
+      totalCompany,
+      page,
+      limit,
+      pages: Math.ceil(totalCompany / limit),
+      companies,
+    },
+  });
+}
+
+async function verifyCompanyStatus(req, res) {
+  // verify id and status req.params
+  const status = ['pending', 'verified', 'rejected'];
+
+  if (
+    !mongoose.isObjectIdOrHexString(req.params?.id) ||
+    !mongoose.isObjectIdOrHexString(req.params?.id)
+  )
+    throw new ApiError('invalid resource ID', 400);
+
+  const { id, status: stat } = req.params;
+
+  if (!status.includes(stat))
+    throw new ApiError('Status field not accepeted !', 400);
+
+  const updatedCompany = await Company.findByIdAndUpdate(
+    id,
+    { $set: { verificationStatus: stat } },
+    { returnDocument: 'after', runValidators: true },
+  );
+
+  if (!updatedCompany) throw new ApiError('user not found! ', 400);
+
+  return res.status(200).json({ success: false, data: updatedCompany });
+}
+
 module.exports = {
   registerNewCompanyService,
   getOwnCompanyService,
@@ -288,6 +352,8 @@ module.exports = {
   singleApplicationService,
   applicationStatusUpdateService,
   companyAnalyticService,
+  companiesService,
+  verifyCompanyStatus,
 };
 
 // module.exports = { registerNewCompanyService };

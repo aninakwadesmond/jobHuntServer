@@ -10,6 +10,8 @@ const {
   singleApplication,
   applicationStatusUpdate,
   companyAnalytics,
+  companies,
+  verifyCompany,
 } = require('../controllers/company.controller');
 const {
   validateAuthorizeUsers,
@@ -23,7 +25,8 @@ const companyRoutes = Router();
 
 companyRoutes
   .route('/')
-  .post([validateAuthorizeUsers, isEmployer], registerNewCompany);
+  .post([validateAuthorizeUsers, isEmployer], registerNewCompany)
+  .get([validateAuthorizeUsers, isAdmin], companies);
 
 companyRoutes
   .route('/me')
@@ -39,6 +42,10 @@ companyRoutes
 companyRoutes.route('/analytics').get([validateCompanyToken], companyAnalytics);
 
 companyRoutes.route('/:id').get([validateAuthorizeUsers, isAdmin], singleJob);
+
+companyRoutes
+  .route('/:id/:status')
+  .post([validateAuthorizeUsers, isAdmin], verifyCompany);
 
 companyRoutes
   .route('/:id/applicants')

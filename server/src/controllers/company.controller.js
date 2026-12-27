@@ -7,6 +7,8 @@ const {
   singleApplicationService,
   applicationStatusUpdateService,
   companyAnalyticService,
+  companiesService,
+  verifyCompanyStatus,
 } = require('../services/company.service');
 const { jobApplicantService } = require('../services/jobs.service');
 
@@ -46,6 +48,14 @@ async function companyAnalytics(req, res) {
   await companyAnalyticService(req, res);
 }
 
+async function verifyCompany(req, res) {
+  await verifyCompanyStatus(req, res);
+}
+
+async function companies(req, res) {
+  await companiesService(req, res);
+}
+
 module.exports = {
   registerNewCompany,
   getOwnCompany,
@@ -56,4 +66,6 @@ module.exports = {
   singleApplication,
   applicationStatusUpdate,
   companyAnalytics,
+  companies,
+  verifyCompany,
 };
